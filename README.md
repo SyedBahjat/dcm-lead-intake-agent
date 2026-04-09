@@ -6,7 +6,7 @@ A small AI-powered lead intake system built for the **DCM Moguls AI Agent Engine
 
 - **Next.js 16** (App Router, TypeScript, Tailwind v4)
 - **Mastra** for agent orchestration ([mastra.ai](https://mastra.ai))
-- **Google Gemini** (`gemini-3.1-flash-lite-preview`) via Mastra's model router
+- **Dual LLM provider** — Google Gemini (`gemini-3.1-flash-lite-preview`) or Anthropic Claude (`claude-haiku-4-5`), selectable from a toggle in the UI. Defaults to Gemini; falls back to Gemini if Claude is requested but `ANTHROPIC_API_KEY` isn't set on the server
 - **shadcn/ui** for the form components
 - **Zod** for schema validation across the workflow
 
@@ -93,7 +93,9 @@ src/
 ### Prerequisites
 
 - Node.js **20+** (Mastra requirement)
-- A Google Generative AI API key — get one free at [aistudio.google.com](https://aistudio.google.com/)
+- At least one LLM API key:
+  - **Google Gemini** (default) — free at [aistudio.google.com](https://aistudio.google.com/)
+  - **Anthropic Claude** (optional, used when toggled in the UI) — [console.anthropic.com](https://console.anthropic.com/)
 
 ### Setup
 
@@ -101,13 +103,21 @@ src/
 # 1. Install
 npm install
 
-# 2. Add your API key
+# 2. Add your API key(s)
 cp .env.example .env.local
-# then edit .env.local and set GOOGLE_GENERATIVE_AI_API_KEY=...
+# Edit .env.local and set at least GOOGLE_GENERATIVE_AI_API_KEY.
+# Optionally also set ANTHROPIC_API_KEY to enable the Claude toggle.
 
 # 3. Run
 npm run dev
 ```
+
+### Using the provider toggle
+
+The form has a **LLM provider** toggle with two options: Google Gemini and Anthropic Claude.
+
+- **Gemini** is always available (it's the default and the only required key).
+- **Claude** is enabled when you set `ANTHROPIC_API_KEY` server-side. If a user toggles Claude but the key isn't configured, the request silently falls back to Gemini and an amber notice appears in the result card explaining what happened. The actual provider used is also returned in the `X-Provider-Used` response header.
 
 Open <http://localhost:3000>.
 
@@ -179,21 +189,26 @@ Plus `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer
 - **No streaming.** The form waits for the full workflow result. Streaming step-by-step status would be a nice UX upgrade but wasn't worth the complexity for this scope.
 - **Classification is heuristic, not calibrated.** "Hot/warm/cold" comes from the model's interpretation of urgency and intent cues defined in the qualifier prompt. Production use would benchmark against labeled lead data and tune the prompt or fine-tune the model.
 
-## Swapping the model
+## Swapping models
 
-All three agents reference a single constant in `src/mastra/schemas.ts`:
+Provider config lives in **`src/mastra/providers.ts`**. Both Gemini and Claude are wired up out of the box:
 
 ```ts
-export const GEMINI_MODEL = "google/gemini-3.1-flash-lite-preview" as const;
+const MODEL_BY_PROVIDER: Record<Provider, string> = {
+  gemini: "google/gemini-3.1-flash-lite-preview",
+  claude: "anthropic/claude-haiku-4-5",
+};
 ```
 
-Change that one string to use a different model. Mastra's model router supports OpenAI, Anthropic, Google, and ~90 other providers — full list via:
+Change either string to swap to a different model in the same family. Mastra's model router supports OpenAI, Anthropic, Google, and ~90 other providers — full list via the script bundled with the Mastra skill:
 
 ```bash
-node node_modules/.bin/mastra-provider-registry --list
+node .claude/skills/mastra/scripts/provider-registry.mjs --list
+node .claude/skills/mastra/scripts/provider-registry.mjs --provider google
+node .claude/skills/mastra/scripts/provider-registry.mjs --provider anthropic
 ```
 
-(or see the Mastra skill in `.claude/skills/mastra/scripts/provider-registry.mjs`).
+To add a third provider (e.g. OpenAI), extend the `Provider` type and the `MODEL_BY_PROVIDER` / `ENV_VAR_BY_PROVIDER` maps in `providers.ts` and add it to the toggle in `src/app/page.tsx`. Nothing else needs to change — the workflow reads the provider from `RequestContext` and the agent factory caches one Agent instance per `(provider, role)` pair.
 
 ## Out of scope
 

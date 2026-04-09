@@ -1,0 +1,84 @@
+To:      ops@dcmmoguls.com
+Cc:      hr@dcmmoguls.com
+Subject: AI Agent Engineer Trial Project Submission — Syed Bahjat
+
+Hi DCM Team,
+
+Thank you again for the opportunity to take on the trial project for the
+AI Agent Engineer role. Please find my submission below.
+
+GitHub repository:
+https://github.com/SyedBahjat/dcm-lead-intake-agent
+
+What I built
+------------
+A small "Lead Intake Agent" built on Next.js 16 (App Router), with a
+3-agent Mastra workflow running on Google Gemini
+(gemini-3.1-flash-lite-preview):
+
+  1. Qualifier agent  — classifies the lead as hot / warm / cold
+  2. Summarizer agent — extracts the intent into one sentence
+  3. Responder agent  — drafts a tone-matched suggested reply
+
+The qualifier and summarizer run in parallel; their outputs are joined
+with the original input and passed to the responder. The API returns
+a structured JSON response in the exact shape from the brief:
+
+  {
+    "lead_quality": "hot",
+    "summary": "...",
+    "suggested_response": "..."
+  }
+
+Why three agents instead of one
+-------------------------------
+The brief is small enough that a single agent with structured output
+would technically work. I split it into three because (a) specialization
+gives more reliable outputs on a small/fast model, (b) the responder
+genuinely benefits from having both an explicit quality label and an
+intent summary as separate signals, and (c) the role is screening for
+agent orchestration ability — a multi-agent workflow demonstrates that
+directly. I also explicitly chose a parallel-then-responder workflow
+over a supervisor pattern: routing here is fully deterministic, so a
+supervisor would add an LLM hop for zero benefit. Full reasoning and
+trade-offs are in the README.
+
+Why Gemini instead of Claude
+----------------------------
+The brief allows "Claude (preferred) or a similar LLM." I used Gemini
+because Mastra's model router makes provider swapping a one-line change
+(see GEMINI_MODEL in src/mastra/schemas.ts) — switching back to Claude
+is a single string edit plus an API key.
+
+API security
+------------
+Because the route fronts a paid LLM, I added six layered Tier-1
+protections: 16 KB body cap, same-origin check, in-memory per-IP rate
+limit (5/min, 30/hour), an invisible honeypot field, strict input
+length caps via Zod, and sanitized error responses with security
+headers on every reply. The README has a full breakdown plus an
+honest list of what I'd add for production (shared rate-limit store,
+Cloudflare Turnstile, idempotency keys, persistence + alerting).
+
+How to run it
+-------------
+  1. git clone https://github.com/SyedBahjat/dcm-lead-intake-agent
+  2. cd dcm-lead-intake-agent
+  3. npm install
+  4. cp .env.example .env.local
+     # set GOOGLE_GENERATIVE_AI_API_KEY=...
+  5. npm run dev
+  6. open http://localhost:3000
+
+A curl example and a sample response are in the README.
+
+Behavioral questionnaire
+------------------------
+[Attach the completed behavioral questionnaire here, or paste responses
+inline below.]
+
+Happy to walk through any part of the code, design decisions, or the
+multi-agent vs single-agent trade-off in a follow-up call.
+
+Thank you,
+Syed Bahjat
