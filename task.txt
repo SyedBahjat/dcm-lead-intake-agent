@@ -1,0 +1,130 @@
+Hi Syed Bahjat,
+
+
+Thank you again for your interest in the AI Agent Engineer role with us.
+
+
+As the next step, we’d like you to complete a short trial project. This is designed to give us a clear understanding of how you think, build, and structure AI-driven workflows in a real-world scenario.
+
+
+Time Expectation
+
+This should take no more than 1–2 hours to complete.
+
+
+Project Overview
+
+You’ll be building a simple AI-powered “Lead Intake Agent.”
+
+
+Scenario:
+
+A user submits a short form with:
+
+Name
+Service Needed
+Message
+
+Your system should:
+
+1. Accept the input (via a simple UI or API endpoint)
+
+2. Process the message using Claude (preferred) or a similar LLM
+
+3. Return a structured response that includes:
+
+
+   * Lead classification (hot / warm / cold)
+
+   * A short summary of intent
+
+   * A suggested response message
+
+
+Technical Expectations
+
+We are specifically looking to see your comfort level with the following:
+
+
+* Claude (preferred for AI processing)
+
+* Next.js (for frontend or API routes)
+
+* GitHub (clean repo and version control)
+
+* Basic UI/UX awareness (clean, usable interface if you build a frontend)
+
+* Familiarity with deployment environments like Coolify, Caddy, or similar is a plus (not required)
+
+
+Output Requirements
+
+Your system must return a clean, structured JSON response similar to:
+
+
+```
+
+{
+
+  "lead_quality": "hot",
+
+  "summary": "User is looking for immediate help with a leaking roof",
+
+  "suggested_response": "Hey John, we can help you with that right away..."
+
+}
+
+```
+
+
+Submission Requirements
+
+
+Please provide the following:
+
+1. A GitHub repository with your code
+
+2. A short README that explains:
+
+
+   * What you built
+
+   * How to run it
+
+   * Any assumptions you made
+
+
+Next Steps
+
+
+Once you’ve completed the project:
+
+* Email your submission to ops@dcmmoguls.com
+
+* Include your GitHub link in the email
+
+* Also complete the attached behavioral questionnaire and include it in your response
+
+
+
+We’re not looking for perfection here. We’re looking at how you approach the problem, how you structure your thinking, and how cleanly you execute.
+
+
+If anything is unclear, feel free to ask.
+
+
+Looking forward to reviewing your work.
+
+
+Thank you,
+
+
+HR Team
+Dot Com Media
+
+T: (818) 704-6517
+E: hr@dcmmoguls.com
+www.dcmmoguls.com
+...
+
+[Message clipped]  View entire message
